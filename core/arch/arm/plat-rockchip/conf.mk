@@ -89,6 +89,20 @@ $(call force,CFG_TEE_CORE_NB_CORE,6)
 $(call force,CFG_ARM_GICV3,y)
 CFG_CRYPTO_WITH_CE ?= y
 
+# yubiOS (ADR-038): opt-in HUK from the RK3399 secure eFuse (EFUSE1,
+# 0xfffa0000, secure-only by hardware). Off by default: the weak zero stub
+# stays in place and RPMB key programming stays refused. When on, the four
+# 32-bit words starting at CFG_YUBIOS_RK3399_SEFUSE_HUK_WORD are the HUK; all
+# zero means unprovisioned and the HUK call fails instead of using zeros.
+# The word index has no default: Rockchip documents SeFuse words 1..15 and
+# 24..30 only as reserved, so it must be chosen and confirmed per chip.
+CFG_YUBIOS_RK3399_SEFUSE_HUK ?= n
+ifeq ($(CFG_YUBIOS_RK3399_SEFUSE_HUK),y)
+ifeq ($(CFG_YUBIOS_RK3399_SEFUSE_HUK_WORD),)
+$(error CFG_YUBIOS_RK3399_SEFUSE_HUK=y needs CFG_YUBIOS_RK3399_SEFUSE_HUK_WORD)
+endif
+endif
+
 CFG_TZDRAM_START ?= 0x30000000
 CFG_TZDRAM_SIZE  ?= 0x02000000
 CFG_SHMEM_START  ?= 0x32000000
@@ -202,6 +216,19 @@ CFG_RK_SECURE_BOOT ?= y
 # Enabling this option is necessary to actually enable secure boot, but may
 # potentially brick your device.
 CFG_RK_SECURE_BOOT_SIMULATION ?= y
+
+# yubiOS (ADR-038): never fuse a HUK into OTP unless this attended ceremony
+# flag is set. Upstream generates and fuses one on the first HUK request.
+CFG_YUBIOS_RK_HUK_AUTOFUSE ?= n
+
+# yubiOS (ADR-038): anti-rollback counter in secure OTP words 0x54..0x55
+# (Rockchip OTP_UBOOT_ROLLBACK layout, unary, 64 steps). The index is read at
+# boot, logged as YUBIOS_ROLLBACK and served read-only by a PTA. A target above
+# the fused index is fused only when CFG_YUBIOS_RK_ROLLBACK_TARGET > 0 AND
+# CFG_YUBIOS_RK_ROLLBACK_SIMULATION=n (attended per-chip ceremony build).
+CFG_YUBIOS_RK_ROLLBACK ?= y
+CFG_YUBIOS_RK_ROLLBACK_TARGET ?= 0
+CFG_YUBIOS_RK_ROLLBACK_SIMULATION ?= y
 
 CFG_TZDRAM_START ?= 0x30000000
 CFG_TZDRAM_SIZE ?= 0x02000000

@@ -67,6 +67,17 @@
 #define SGRF_BASE		(MMIO_BASE + 0x07330000)
 #define SGRF_SIZE		SIZE_K(64)
 
+/*
+ * Secure eFuse (EFUSE1, 1024 bits = 32 x 32-bit words). RK3399 TRM part 1
+ * 1.1 address map and ch. 16: secure-only APB slave, fixed by hardware (TRM
+ * table 16-4 "secure" type, unlike EFUSE0 at 0xff690000 which is "per
+ * configure" and left non-secure by TF-A secure_sgrf_init()).
+ * Rockchip Secure Boot AppNote layout: word 0 security enable flags,
+ * 1..15 reserved, 16..23 SHA256(RSA pubkey), 24..30 reserved, 31 write lock.
+ */
+#define SEFUSE_BASE		(MMIO_BASE + 0x07FA0000)
+#define SEFUSE_SIZE		SIZE_K(4)
+
 #elif defined(PLATFORM_FLAVOR_px30)
 
 #define GIC_BASE		0xff130000

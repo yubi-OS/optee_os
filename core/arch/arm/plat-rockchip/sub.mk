@@ -9,6 +9,12 @@ srcs-$(PLATFORM_FLAVOR_rk3576) += platform_rk3576.c
 srcs-$(PLATFORM_FLAVOR_rk3568) += platform_rk3568.c otp_rk3568.c
 srcs-$(PLATFORM_FLAVOR_rk356x) += platform_rk3568.c otp_rk3568.c
 srcs-$(PLATFORM_FLAVOR_rk3588) += platform_rk3588.c
+ifeq ($(PLATFORM_FLAVOR),rk3588)
+srcs-$(CFG_YUBIOS_RK_ROLLBACK) += rk3588_rollback.c
+endif
+ifeq ($(PLATFORM_FLAVOR),rk3399)
+srcs-$(CFG_YUBIOS_RK3399_SEFUSE_HUK) += rk3399_sefuse_huk.c
+endif
 srcs-$(PLATFORM_FLAVOR_rv1106) += platform_rv1106.c
 
 ifneq ($(filter rk322x rv1106, $(PLATFORM_FLAVOR)),)
