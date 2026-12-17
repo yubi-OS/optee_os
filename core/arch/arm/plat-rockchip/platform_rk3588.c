@@ -22,6 +22,10 @@
 #include <tee/tee_cryp_utl.h>
 #include <utee_defines.h>
 
+#if defined(CFG_YUBIOS_RK_HUK_AUTOFUSE) && !defined(CFG_ROCKCHIP_OTP)
+#error "CFG_YUBIOS_RK_HUK_AUTOFUSE=y needs the rk3588 secure OTP driver"
+#endif
+
 #define FIREWALL_DDR_RGN(i)		((i) * 0x4)
 #define FIREWALL_DDR_CON		0xf0
 #define FIREWALL_DSU_RGN(i)		((i) * 0x4)
@@ -279,14 +283,34 @@ TEE_Result tee_otp_get_hw_unique_key(struct tee_hw_unique_key *hwkey)
 
 	/* Try to read and cache the HUK persisted in the OTP */
 	res = read_huk(huk);
+	if (res == TEE_SUCCESS)
+		IMSG("YUBIOS_HUK status=provisioned-otp words=0x%x..0x%x",
+		     ROCKCHIP_OTP_HUK_INDEX,
+		     ROCKCHIP_OTP_HUK_INDEX + ROCKCHIP_OTP_HUK_SIZE - 1);
 	if (res != TEE_ERROR_NO_DATA)
 		goto out;
 
-	/* Try to generate and use a new HUK and persist it in the OTP */
+#ifdef CFG_YUBIOS_RK_HUK_AUTOFUSE
+	/*
+	 * Attended HUK ceremony build only: generate a HUK from the TRNG and
+	 * fuse it into OTP. IRREVERSIBLE for this chip.
+	 */
+	IMSG("YUBIOS_HUK ceremony: fusing a TRNG HUK into OTP words 0x%x..0x%x",
+	     ROCKCHIP_OTP_HUK_INDEX,
+	     ROCKCHIP_OTP_HUK_INDEX + ROCKCHIP_OTP_HUK_SIZE - 1);
 	res = generate_huk(huk);
 	if (res != TEE_SUCCESS)
 		goto out;
 	res = persist_huk(huk);
+#else
+	/*
+	 * yubiOS default: never program OTP automatically. A blank HUK stays
+	 * blank, secure storage reports itself unavailable, and the owner runs
+	 * the attended ceremony build (CFG_YUBIOS_RK_HUK_AUTOFUSE=y) per chip.
+	 */
+	EMSG("YUBIOS_HUK status=unprovisioned: OTP HUK words are blank and auto-fuse is off");
+	res = TEE_ERROR_NO_DATA;
+#endif
 
 out:
 	if (res == TEE_SUCCESS) {

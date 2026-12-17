@@ -203,6 +203,10 @@ CFG_RK_SECURE_BOOT ?= y
 # potentially brick your device.
 CFG_RK_SECURE_BOOT_SIMULATION ?= y
 
+# yubiOS (ADR-038): never fuse a HUK into OTP unless this attended ceremony
+# flag is set. Upstream generates and fuses one on the first HUK request.
+CFG_YUBIOS_RK_HUK_AUTOFUSE ?= n
+
 CFG_TZDRAM_START ?= 0x30000000
 CFG_TZDRAM_SIZE ?= 0x02000000
 CFG_SHMEM_START ?= 0x32000000
