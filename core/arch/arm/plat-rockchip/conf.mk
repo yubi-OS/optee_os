@@ -89,6 +89,20 @@ $(call force,CFG_TEE_CORE_NB_CORE,6)
 $(call force,CFG_ARM_GICV3,y)
 CFG_CRYPTO_WITH_CE ?= y
 
+# yubiOS (ADR-038): opt-in HUK from the RK3399 secure eFuse (EFUSE1,
+# 0xfffa0000, secure-only by hardware). Off by default: the weak zero stub
+# stays in place and RPMB key programming stays refused. When on, the four
+# 32-bit words starting at CFG_YUBIOS_RK3399_SEFUSE_HUK_WORD are the HUK; all
+# zero means unprovisioned and the HUK call fails instead of using zeros.
+# The word index has no default: Rockchip documents SeFuse words 1..15 and
+# 24..30 only as reserved, so it must be chosen and confirmed per chip.
+CFG_YUBIOS_RK3399_SEFUSE_HUK ?= n
+ifeq ($(CFG_YUBIOS_RK3399_SEFUSE_HUK),y)
+ifeq ($(CFG_YUBIOS_RK3399_SEFUSE_HUK_WORD),)
+$(error CFG_YUBIOS_RK3399_SEFUSE_HUK=y needs CFG_YUBIOS_RK3399_SEFUSE_HUK_WORD)
+endif
+endif
+
 CFG_TZDRAM_START ?= 0x30000000
 CFG_TZDRAM_SIZE  ?= 0x02000000
 CFG_SHMEM_START  ?= 0x32000000
