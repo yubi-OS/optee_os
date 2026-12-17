@@ -207,6 +207,15 @@ CFG_RK_SECURE_BOOT_SIMULATION ?= y
 # flag is set. Upstream generates and fuses one on the first HUK request.
 CFG_YUBIOS_RK_HUK_AUTOFUSE ?= n
 
+# yubiOS (ADR-038): anti-rollback counter in secure OTP words 0x54..0x55
+# (Rockchip OTP_UBOOT_ROLLBACK layout, unary, 64 steps). The index is read at
+# boot, logged as YUBIOS_ROLLBACK and served read-only by a PTA. A target above
+# the fused index is fused only when CFG_YUBIOS_RK_ROLLBACK_TARGET > 0 AND
+# CFG_YUBIOS_RK_ROLLBACK_SIMULATION=n (attended per-chip ceremony build).
+CFG_YUBIOS_RK_ROLLBACK ?= y
+CFG_YUBIOS_RK_ROLLBACK_TARGET ?= 0
+CFG_YUBIOS_RK_ROLLBACK_SIMULATION ?= y
+
 CFG_TZDRAM_START ?= 0x30000000
 CFG_TZDRAM_SIZE ?= 0x02000000
 CFG_SHMEM_START ?= 0x32000000
