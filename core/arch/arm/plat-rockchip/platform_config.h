@@ -78,6 +78,14 @@
 #define SEFUSE_BASE		(MMIO_BASE + 0x07FA0000)
 #define SEFUSE_SIZE		SIZE_K(4)
 
+/*
+ * CRU (Linux rk3399-base.dtsi cru: clock-controller@ff760000). Mapped only
+ * by rk3399_sefuse.c to ungate PCLK_EFUSE1024S (CLKGATE_CON22 bit 15) and
+ * deassert SRST_P_EFUSE_1024S (SOFTRST_CON12 bit 8) around EFUSE1 reads.
+ */
+#define CRU_BASE		(MMIO_BASE + 0x07760000)
+#define CRU_SIZE		SIZE_K(64)
+
 #elif defined(PLATFORM_FLAVOR_px30)
 
 #define GIC_BASE		0xff130000
