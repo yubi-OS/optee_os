@@ -26,6 +26,10 @@ ifeq ($(PLATFORM_FLAVOR),qemu_armv8a)
 include core/arch/arm/cpu/cortex-armv8-0.mk
 CFG_ARM64_core ?= y
 supported-ta-targets ?= ta_arm64 ta_arm32
+# yubiOS (ADR-038): rollback PTA with RAM-backed simulated hardware words
+# (index 0 at boot) so CI can exercise the PTA state machine under QEMU.
+CFG_YUBIOS_ROLLBACK_BACKEND_RAM ?= n
+CFG_YUBIOS_ROLLBACK_PTA ?= $(CFG_YUBIOS_ROLLBACK_BACKEND_RAM)
 endif
 ifeq ($(PLATFORM_FLAVOR),qemu_sbsa)
 include core/arch/arm/cpu/cortex-armv8-0.mk

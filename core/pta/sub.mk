@@ -14,6 +14,7 @@ srcs-$(CFG_SCMI_PTA) += scmi.c
 srcs-$(CFG_HWRNG_PTA) += hwrng.c
 srcs-$(CFG_RTC_PTA) += rtc.c
 srcs-$(CFG_WIDEVINE_PTA) += widevine.c
+srcs-$(CFG_YUBIOS_ROLLBACK_PTA) += yubios_rollback.c
 
 subdirs-y += altera
 subdirs-y += bcm
